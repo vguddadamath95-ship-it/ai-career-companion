@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Hero() {
   return (
     <section className="flex flex-col items-center justify-center py-32">
@@ -11,9 +13,12 @@ export default function Hero() {
         and grow your career with AI.
       </p>
 
-      <button className="mt-8 rounded-lg bg-blue-600 px-6 py-3 hover:bg-blue-700">
+      <Link
+        href="/onboarding"
+        className="mt-8 rounded-lg bg-blue-600 px-6 py-3 hover:bg-blue-700 inline-block"
+      >
         Get Started
-      </button>
+      </Link>
     </section>
   );
 }
