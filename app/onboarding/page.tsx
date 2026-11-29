@@ -1,4 +1,60 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Input } from "@/components/ui/input";
 export default function OnboardingPage() {
+  const router = useRouter();
+
+  const [loading, setLoading] = useState(false);
+
+  const [formData, setFormData] = useState({
+    name: "",
+    education: "",
+    skills: "",
+    interests: "",
+    careerGoal: "",
+  });
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/career", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      localStorage.setItem(
+        "careerPlan",
+        JSON.stringify(data)
+      );
+
+      router.push("/dashboard");
+    } catch (error) {
+      console.error(error);
+      alert("Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-slate-950 text-white p-8">
       <div className="max-w-2xl mx-auto">
@@ -6,42 +62,44 @@ export default function OnboardingPage() {
           Student Profile
         </h1>
 
-        <form className="space-y-4">
-          <input
-            type="text"
+        <form onSubmit={handleSubmit} className="space-y-4">
+       <Input
+            name="name"
             placeholder="Full Name"
-            className="w-full rounded-lg bg-slate-900 p-3"
-          />
+            onChange={handleChange}
+        />
 
-          <input
-            type="text"
-            placeholder="Education"
-            className="w-full rounded-lg bg-slate-900 p-3"
-          />
+         <Input
+  name="education"
+  placeholder="Education"
+  onChange={handleChange}
+/>
 
-          <input
-            type="text"
-            placeholder="Skills (comma separated)"
-            className="w-full rounded-lg bg-slate-900 p-3"
-          />
+<Input
+  name="skills"
+  placeholder="Skills"
+  onChange={handleChange}
+/>
 
-          <input
-            type="text"
-            placeholder="Interests"
-            className="w-full rounded-lg bg-slate-900 p-3"
-          />
+<Input
+  name="interests"
+  placeholder="Interests"
+  onChange={handleChange}
+/>
 
-          <input
-            type="text"
-            placeholder="Career Goal"
-            className="w-full rounded-lg bg-slate-900 p-3"
-          />
-
+<Input
+  name="careerGoal"
+  placeholder="Career Goal"
+  onChange={handleChange}
+/>
           <button
             type="submit"
-            className="rounded-lg bg-blue-600 px-6 py-3"
+            disabled={loading}
+            className="rounded-lg bg-blue-600 px-6 py-3 disabled:opacity-50"
           >
-            Generate Career Plan
+            {loading
+              ? "Generating Career Plan..."
+              : "Generate Career Plan"}
           </button>
         </form>
       </div>
